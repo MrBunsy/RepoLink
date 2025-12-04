@@ -51,11 +51,27 @@ my $export_req = $rl_conf->{master_repo_host};
 #print STDERR "*".$rl_conf->{masster_repo_port}."*\n";
 $export_req .= ":".$rl_conf->{master_repo_port} if(defined $rl_conf->{master_repo_port} && $rl_conf->{master_repo_port}=~ /\d+/);
 
+my $host = "";
+if (defined $repo->get_conf("host")){
+    #HTTP
+    $host = "http%253A%2F%2F".$repo->get_conf("host");
+    if(defined $repo->get_conf("port") && $repo->get_conf("port")!= 80){
+        $host.=":".$repo->get_conf("port");
+    }
+}
+else
+{
+    #assume securehost is set, so HTTPS
+    $host = "https%253A%2F%2F".$repo->get_conf("securehost");
+    if(defined $repo->get_conf("secureport") && $repo->get_conf("secureport")!= 443){
+        $host.=":".$repo->get_conf("secureport");
+    }
+}
+
 $export_req .= "/cgi/search/archive/advanced/";
 $export_req .= int(rand(1000000)).".js";
 $export_req .= "?screen=Search&dataset=archive&_action_export=1&output=JSON&exp=0%7C1%7C-date%2Fcreators_name%2Ftitle%7Carchive%7C-%7Crepo_link_link%3Arepo_link_link%3AALL%3AIN%3A";
-$export_req .= "http%253A%2F%2F".$repo->get_conf("host");
-$export_req .= ":".$repo->get_conf("port") if(defined $repo->get_conf("port") && $repo->get_conf("port")!= 80);
+$export_req .= $host;
 $export_req .="%2Fid%2Feprint%2F$id";
 $export_req .= "%7C-%7Ceprint_status%3Aeprint_status%3AANY%3AEQ%3Aarchive%7Cmetadata_visibility%3Ametadata_visibility%3AANY%3AEQ%3Ashow";
 
